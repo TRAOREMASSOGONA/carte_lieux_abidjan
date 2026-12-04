@@ -1,58 +1,97 @@
-let lieuxData = [];
 
-async function chargerLieux(url = "./js/data_lieux.json") {
-  const response = await fetch(url);
 
-  if (!response.ok) {
-    throw new Error(`Erreur de chargement (${response.status})`);
+// Tableau global qui contiendra TOUS les lieux (jamais modifié après chargement)
+let tousLesLieux = [];
+
+/**
+ * 1) CHARGEMENT — lit lieux.json avec fetch() et remplit tousLesLieux.
+ * Retourne une Promise : on l'utilise avec await ou .then().
+ */
+async function chargerLieux(url = "lieux.json") {
+  try {
+    const reponse = await fetch(url);
+
+    // fetch ne lève PAS d'erreur pour un 404 : il faut vérifier reponse.ok
+    if (!reponse.ok) {
+      throw new Error("Erreur HTTP " + reponse.status);
+    }
+
+    const donnees = await reponse.json(); // convertit le texte JSON en tableau d'objets
+
+    if (!Array.isArray(donnees)) {
+      throw new Error("Le fichier JSON doit contenir un tableau");
+    }
+
+    tousLesLieux = donnees;
+    return tousLesLieux;
+  } catch (erreur) {
+    console.error("Impossible de charger les lieux :", erreur);
+    tousLesLieux = [];
+    throw erreur; // l'interface (Personne 1/2) pourra afficher un message
   }
-
-  const texte = await response.text();
-  if (!texte.trim()) {
-    lieuxData = [];
-    return lieuxData;
-  }
-
-  const donnees = JSON.parse(texte);
-  if (!Array.isArray(donnees)) {
-    throw new Error("Le JSON doit contenir un tableau d'objets.");
-  }
-
-  lieuxData = donnees;
-  return lieuxData;
 }
 
-// 2. Normalisation du texte + recherche par nom dans le même fichier
-function normaliserTexte(texte = "") {
-  return texte
-    .toString()
+/**
+ * Normalise un texte pour comparer : minuscules + sans accents + sans espaces inutiles.
+ * "  École " -> "ecole"
+ */
+function normaliser(texte) {
+  return String(texte)
     .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .normalize("NFD")                 // sépare la lettre de son accent (é -> e + ´)
+    .replace(/[\u0300-\u036f]/g, "")  // supprime les accents
     .trim();
 }
 
-function rechercherParNom(lieux, recherche = "") {
-  const terme = normaliserTexte(recherche);
-  if (!terme) {
-    return lieux;
-  }
-
-  return lieux.filter((lieu) =>
-    normaliserTexte(lieu.nom).includes(terme)
-  );
+/**
+ * 2) RECHERCHE PAR NOM — complet ou partiel, insensible à la casse.
+ */
+function rechercherParNom(lieux, texte) {
+  const terme = normaliser(texte);
+  if (terme === "") return lieux; // recherche vide = pas de restriction
+  return lieux.filter(lieu => normaliser(lieu.nom).includes(terme));
 }
 
-// 3. Filtrage combiné (nom + commune + catégorie)
-function filtrerLieux({ nom = "", commune = "all", categorie = "all" }, source = lieuxData) {
-  const communeFiltre = commune && commune !== "all" ? normaliserTexte(commune) : "";
-  const categorieFiltre = categorie && categorie !== "all" ? normaliserTexte(categorie) : "";
+/**
+ * 3) FILTRES — par commune et par catégorie.
+ * Une valeur vide ("") signifie "toutes".
+ */
+function filtrerParCommune(lieux, commune) {
+  if (!commune) return lieux;
+  return lieux.filter(lieu => normaliser(lieu.commune) === normaliser(commune));
+}
 
-  const filtresCommuneEtCategorie = source.filter((lieu) => {
-    const okCommune = !communeFiltre || normaliserTexte(lieu.commune) === communeFiltre;
-    const okCategorie = !categorieFiltre || normaliserTexte(lieu.categorie) === categorieFiltre;
-    return okCommune && okCategorie;
-  });
+function filtrerParCategorie(lieux, categorie) {
+  if (!categorie) return lieux;
+  return lieux.filter(lieu => normaliser(lieu.categorie) === normaliser(categorie));
+}
 
-  return rechercherParNom(filtresCommuneEtCategorie, nom);
+/**
+ * 4) COMBINAISON DES 3 CRITÈRES — LA fonction à appeler depuis l'interface.
+ * Exemple : filtrerLieux({ recherche: "centre", commune: "Yopougon", categorie: "Santé" })
+ */
+function filtrerLieux({ recherche = "", commune = "", categorie = "" } = {}) {
+  let resultat = tousLesLieux;
+  resultat = filtrerParCommune(resultat, commune);
+  resultat = filtrerParCategorie(resultat, categorie);
+  resultat = rechercherParNom(resultat, recherche);
+  return resultat; // tableau vide [] si aucun résultat
+}
+
+/**
+ * Utilitaires pour remplir automatiquement les listes déroulantes (<select>).
+ */
+function obtenirCommunes() {
+  return [...new Set(tousLesLieux.map(l => l.commune))].sort();
+}
+
+function obtenirCategories() {
+  return [...new Set(tousLesLieux.map(l => l.categorie))].sort();
+}
+
+/**
+ * Retrouve un lieu par son id (utile pour le clic sur la liste).
+ */
+function obtenirLieuParId(id) {
+  return tousLesLieux.find(lieu => lieu.id === Number(id));
 }
