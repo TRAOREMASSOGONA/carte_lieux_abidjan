@@ -9,12 +9,31 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
+    <div class="brand-intro" id="brand-intro" aria-hidden="true">
+        <div class="brand-intro__lockup">
+            <span class="brand-intro__icon"><svg class="brand-intro__mark" viewBox="0 0 48 48" focusable="false">
+                <path class="brand-intro__pin" d="M24 4C15.7 4 9 10.7 9 19.1 9 29.2 24 44 24 44s15-14.8 15-24.9C39 10.7 32.3 4 24 4Z" />
+                <path class="brand-intro__route" d="M19 15v12h9" />
+                <circle class="brand-intro__point" cx="28" cy="27" r="2.2" />
+            </svg></span>
+            <div class="brand-intro__text">
+                <p class="brand-intro__name"><span>Local</span><span>Finder</span></p>
+                <p class="brand-intro__tagline">Explorer les lieux d’Abidjan</p>
+            </div>
+        </div>
+    </div>
     <header class="header">
         <div class="logo">
-            <span class="logo-icon" aria-hidden="true">L</span>
+            <span class="logo-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" focusable="false">
+                    <path class="logo-pin" d="M24 4C15.7 4 9 10.7 9 19.1 9 29.2 24 44 24 44s15-14.8 15-24.9C39 10.7 32.3 4 24 4Z" />
+                    <path class="logo-route" d="M19 15v12h9" />
+                    <circle class="logo-point" cx="28" cy="27" r="2.2" />
+                </svg>
+            </span>
             <div>
-                <h1>LocalFinder</h1>
-                <p>Découvrez les lieux autour de vous</p>
+                <h1><span>Local</span><span>Finder</span></h1>
+                <p>Explorer les lieux d’Abidjan</p>
             </div>
         </div>
         <span class="header-label">Explorer Abidjan</span>
@@ -23,14 +42,14 @@
     <main class="container">
         <section class="welcome" aria-labelledby="welcome-title">
             <span class="welcome-tag">VOTRE GUIDE LOCAL</span>
-            <h2 id="welcome-title">Trouvez facilement un lieu</h2>
-            <p>Recherchez les établissements de santé, les écoles, les bibliothèques et les gares à Cocody et Yopougon.</p>
+            <h2 id="welcome-title">Trouvez un lieu près de vous</h2>
+            <p>Explorez les établissements de Cocody et Yopougon sur une carte interactive.</p>
         </section>
 
         <section class="search-section" aria-labelledby="search-title">
             <div class="section-heading">
                 <h3 id="search-title">Rechercher un établissement</h3>
-                <p>Utilisez les filtres pour affiner votre recherche.</p>
+                <p>Choisissez vos critères puis lancez la recherche.</p>
             </div>
             <form class="search-box" id="filters-form">
                 <div class="form-group search-input">
@@ -55,6 +74,7 @@
                         <option value="Gare">Gare</option>
                     </select>
                 </div>
+                <button type="submit" class="search-button">Rechercher</button>
                 <button type="reset" class="reset-button">Réinitialiser</button>
             </form>
         </section>
@@ -63,7 +83,7 @@
             <section class="map-section" aria-labelledby="map-title">
                 <div class="section-heading">
                     <h3 id="map-title">Carte des établissements</h3>
-                    <p>Visualisation géographique des lieux recherchés.</p>
+                    <p>Déplacez la carte ou sélectionnez un marqueur.</p>
                 </div>
                 <div id="map" class="map-container" aria-label="Carte interactive des lieux à Abidjan"></div>
             </section>
@@ -72,7 +92,7 @@
                 <div class="results-header">
                     <div>
                         <h3 id="results-title">Résultats</h3>
-                        <p>Liste des lieux disponibles</p>
+                        <p>Lieux correspondant à vos critères</p>
                     </div>
                     <span class="result-count" id="result-count" aria-live="polite">0 lieu</span>
                 </div>
@@ -92,6 +112,7 @@
     </footer>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/brand-intro.js"></script>
     <script src="js/markers.js"></script>
     <script src="js/map.js"></script>
     <script src="js/recherche.js"></script>
