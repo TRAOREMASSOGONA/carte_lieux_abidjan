@@ -24,13 +24,13 @@ async function chargerLieux(url = "./js/data_lieux.json") {
 
 // 2. Normalisation du texte + recherche par nom dans le même fichier
 function normaliserTexte(texte = "") {
-  return texte
-    .toString()
+  return String(texte ?? "")
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .trim();
 }
+
 
 function rechercherParNom(lieux, recherche = "") {
   const terme = normaliserTexte(recherche);
@@ -44,7 +44,7 @@ function rechercherParNom(lieux, recherche = "") {
 }
 
 // 3. Filtrage combiné (nom + commune + catégorie)
-function filtrerLieux({ nom = "", commune = "all", categorie = "all" }, source = lieuxData) {
+function filtrerLieux({ nom = "", commune = "all", categorie = "all" } = {}, source = lieuxData)  {
   const communeFiltre = commune && commune !== "all" ? normaliserTexte(commune) : "";
   const categorieFiltre = categorie && categorie !== "all" ? normaliserTexte(categorie) : "";
 
