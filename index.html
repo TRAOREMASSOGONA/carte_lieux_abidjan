@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f4f7fb">
+    <title>LocalFinder | Recherche de lieux à Abidjan</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <span class="logo-icon" aria-hidden="true">L</span>
+            <div>
+                <h1>LocalFinder</h1>
+                <p>Découvrez les lieux autour de vous</p>
+            </div>
+        </div>
+        <span class="header-label">Explorer Abidjan</span>
+    </header>
+
+    <main class="container">
+        <section class="welcome" aria-labelledby="welcome-title">
+            <span class="welcome-tag">VOTRE GUIDE LOCAL</span>
+            <h2 id="welcome-title">Trouvez facilement un lieu</h2>
+            <p>Recherchez les établissements de santé, les écoles, les bibliothèques et les gares à Cocody et Yopougon.</p>
+        </section>
+
+        <section class="search-section" aria-labelledby="search-title">
+            <div class="section-heading">
+                <h3 id="search-title">Rechercher un établissement</h3>
+                <p>Utilisez les filtres pour affiner votre recherche.</p>
+            </div>
+            <form class="search-box" id="filters-form">
+                <div class="form-group search-input">
+                    <label for="search">Nom du lieu</label>
+                    <input type="search" id="search" name="nom" placeholder="Ex. : CHU de Cocody" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="commune">Commune</label>
+                    <select id="commune" name="commune">
+                        <option value="all">Toutes les communes</option>
+                        <option value="Cocody">Cocody</option>
+                        <option value="Yopougon">Yopougon</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="categorie">Catégorie</label>
+                    <select id="categorie" name="categorie">
+                        <option value="all">Toutes les catégories</option>
+                        <option value="Centre de santé">Centre de santé</option>
+                        <option value="Établissement d'enseignement">Établissement d'enseignement</option>
+                        <option value="Bibliothèque">Bibliothèque</option>
+                        <option value="Gare">Gare</option>
+                    </select>
+                </div>
+                <button type="reset" class="reset-button">Réinitialiser</button>
+            </form>
+        </section>
+
+        <section class="results-layout" aria-label="Carte et résultats">
+            <section class="map-section" aria-labelledby="map-title">
+                <div class="section-heading">
+                    <h3 id="map-title">Carte des établissements</h3>
+                    <p>Visualisation géographique des lieux recherchés.</p>
+                </div>
+                <div id="map" class="map-container" aria-label="Carte interactive des lieux à Abidjan"></div>
+            </section>
+
+            <aside class="results-section" aria-labelledby="results-title">
+                <div class="results-header">
+                    <div>
+                        <h3 id="results-title">Résultats</h3>
+                        <p>Liste des lieux disponibles</p>
+                    </div>
+                    <span class="result-count" id="result-count" aria-live="polite">0 lieu</span>
+                </div>
+                <div class="empty-state" id="empty-state">
+                    <div class="empty-icon" aria-hidden="true">⌕</div>
+                    <h4>Aucun résultat affiché</h4>
+                    <p>Les établissements apparaîtront ici après le chargement des données.</p>
+                </div>
+                <div id="results-list" aria-live="polite"></div>
+            </aside>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 LocalFinder - Projet universitaire</p>
+        <p>Explorer • Rechercher • Découvrir</p>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/markers.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/recherche.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
+
+
+

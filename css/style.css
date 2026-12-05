@@ -1,0 +1,429 @@
+/* =================================
+   1. REGLAGES GENERAUX
+================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f4f7fb;
+    color: #1e293b;
+    line-height: 1.6;
+}
+
+
+/* =================================
+   2. EN-TETE
+================================= */
+
+.header {
+    background-color: #ffffff;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e5eaf0;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    background-color: #176b55;
+    color: white;
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.logo h1 {
+    font-size: 21px;
+    color: #176b55;
+}
+
+.logo p {
+    font-size: 12px;
+    color: #718096;
+}
+
+.header-label {
+    background-color: #e8f5ef;
+    color: #176b55;
+    padding: 9px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+
+/* =================================
+   3. CONTENEUR PRINCIPAL
+================================= */
+
+.container {
+    width: 86%;
+    max-width: 1250px;
+    margin: 40px auto;
+}
+
+
+/* =================================
+   4. PRESENTATION
+================================= */
+
+.welcome {
+    margin-bottom: 35px;
+}
+
+.welcome-tag {
+    color: #176b55;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.welcome h2 {
+    font-size: 34px;
+    margin: 10px 0;
+    color: #172b3a;
+}
+
+.welcome p {
+    color: #718096;
+    max-width: 650px;
+    font-size: 15px;
+}
+
+
+/* =================================
+   5. TITRES DES SECTIONS
+================================= */
+
+.section-heading {
+    margin-bottom: 20px;
+}
+
+.section-heading h3 {
+    font-size: 19px;
+    color: #172b3a;
+}
+
+.section-heading p {
+    font-size: 13px;
+    color: #718096;
+    margin-top: 4px;
+}
+
+
+/* =================================
+   6. BARRE DE RECHERCHE ET FILTRES
+================================= */
+
+.search-section {
+    background-color: #ffffff;
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid #e5eaf0;
+    margin-bottom: 30px;
+}
+
+.search-box {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 1.2fr auto;
+    gap: 15px;
+    align-items: end;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: bold;
+    color: #334155;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    height: 46px;
+    padding: 0 12px;
+    border: 1px solid #dce3eb;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #176b55;
+    box-shadow: 0 0 0 3px #176b551a;
+}
+
+
+/* =================================
+   7. BOUTON REINITIALISER
+================================= */
+
+.reset-button {
+    height: 46px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 8px;
+    background-color: #176b55;
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.reset-button:hover {
+    background-color: #10513f;
+}
+
+
+/* =================================
+   8. DISPOSITION CARTE ET RESULTATS
+================================= */
+
+.results-layout {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr;
+    gap: 25px;
+    align-items: start;
+}
+
+
+/* =================================
+   9. ESPACE RESERVE A LA CARTE
+================================= */
+
+.map-placeholder {
+    min-height: 420px;
+    background-color: #e8f0ed;
+    border: 2px dashed #b6cfc3;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.map-content {
+    padding: 20px;
+}
+
+.map-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 15px;
+    background-color: #d1e7dc;
+    color: #176b55;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 35px;
+}
+
+.map-content h3 {
+    color: #176b55;
+    font-size: 17px;
+}
+
+.map-content p {
+    color: #718096;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+
+/* =================================
+   10. ZONE DES RESULTATS
+================================= */
+
+.results-section {
+    background-color: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 15px;
+    padding: 22px;
+    min-height: 420px;
+}
+
+.results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e5eaf0;
+    padding-bottom: 15px;
+}
+
+.results-header h3 {
+    font-size: 19px;
+}
+
+.results-header p {
+    color: #718096;
+    font-size: 12px;
+}
+
+.result-count {
+    background-color: #e8f5ef;
+    color: #176b55;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+
+/* =================================
+   11. MESSAGE AUCUN RESULTAT
+================================= */
+
+.empty-state {
+    text-align: center;
+    padding: 70px 15px;
+}
+
+.empty-icon {
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    background-color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #718096;
+    font-size: 30px;
+}
+
+.empty-state h4 {
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    font-size: 12px;
+    color: #718096;
+}
+
+
+/* =================================
+   12. PIED DE PAGE
+================================= */
+
+.footer {
+    background-color: #ffffff;
+    border-top: 1px solid #e5eaf0;
+    padding: 22px 7%;
+    display: flex;
+    justify-content: space-between;
+    color: #718096;
+    font-size: 12px;
+    margin-top: 50px;
+}
+
+
+/* =================================
+   13. RESPONSIVE : TABLETTES
+================================= */
+
+@media screen and (max-width: 900px) {
+
+    .search-box {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .results-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        width: 90%;
+    }
+
+}
+
+
+/* =================================
+   14. RESPONSIVE : TELEPHONES
+================================= */
+
+@media screen and (max-width: 600px) {
+
+    .header {
+        padding: 15px 5%;
+    }
+
+    .header-label {
+        display: none;
+    }
+
+    .container {
+        width: 92%;
+        margin: 25px auto;
+    }
+
+    .welcome h2 {
+        font-size: 26px;
+    }
+
+    .search-section {
+        padding: 18px;
+    }
+
+    .search-box {
+        grid-template-columns: 1fr;
+    }
+
+    .reset-button {
+        width: 100%;
+    }
+
+    .map-placeholder {
+        min-height: 300px;
+    }
+
+    .footer {
+        flex-direction: column;
+        gap: 8px;
+        text-align: center;
+    }
+
+}
+/* Conteneur réel de Leaflet */
+.map-container {
+    height: 420px;
+    min-height: 300px;
+    overflow: hidden;
+    border: 1px solid #dce3eb;
+    border-radius: 15px;
+    background-color: #e8f0ed;
+    box-shadow: 0 8px 24px #172b3a0d;
+}
+
+@media screen and (max-width: 600px) {
+    .map-container {
+        height: 340px;
+    }
+}
