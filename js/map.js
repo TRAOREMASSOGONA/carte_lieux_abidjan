@@ -1,8 +1,7 @@
 /*
  * PERSONNE 2 — Carte Leaflet d'Abidjan
- * Prérequis HTML : charger Leaflet, markers.js puis map.js, et prévoir <div id="map">.
- * La personne 3 charge data/lieux.json avec fetch(), puis appelle
- * window.LeafletMap.displayPlaces(lieux, { fitBounds: true }).
+ * Le formulaire et la liste sont reliés à cette API par la personne 4.
+ * Les lieux sont chargés par chargerLieux() depuis js/data_lieux.json.
  */
 (function () {
   "use strict";
@@ -12,6 +11,7 @@
   const NEARBY_RADIUS_METERS = 2000;
   let map;
   let nearbyCircle;
+  let userMarker;
 
   function initializeMap() {
     if (map) return map;
@@ -46,16 +46,30 @@
     return window.LeafletMarkers.display(currentMap, places, options);
   }
 
-  function resetView() {
-    initializeMap().setView(ABIDJAN, DEFAULT_ZOOM);
+  // Recentre la carte et ouvre le popup du lieu sélectionné.
+  function focusPlace(id) {
+    if (!window.LeafletMarkers || typeof window.LeafletMarkers.focus !== "function") return false;
+    return window.LeafletMarkers.focus(initializeMap(), id);
+  }
+
+  function removeNearbyOverlays() {
     if (nearbyCircle) {
       nearbyCircle.remove();
       nearbyCircle = null;
     }
+    if (userMarker) {
+      userMarker.remove();
+      userMarker = null;
+    }
   }
 
-  // Extension facultative « Autour de moi » : retourne les lieux à 2 km
-  // et dessine le rayon sur la carte. L'appel doit être déclenché par un clic utilisateur.
+  function resetView() {
+    removeNearbyOverlays();
+    initializeMap().setView(ABIDJAN, DEFAULT_ZOOM);
+  }
+
+  // Extension facultative « Autour de moi » : retourne les lieux situés à 2 km.
+  // Le résultat doit ensuite être affiché dans la liste et sur la carte par l'application.
   function findNearby(places) {
     return new Promise(function (resolve, reject) {
       const currentMap = initializeMap();
@@ -66,7 +80,7 @@
 
       navigator.geolocation.getCurrentPosition(function (position) {
         const userPosition = L.latLng(position.coords.latitude, position.coords.longitude);
-        if (nearbyCircle) nearbyCircle.remove();
+        removeNearbyOverlays();
         nearbyCircle = L.circle(userPosition, {
           radius: NEARBY_RADIUS_METERS,
           color: "#2563eb",
@@ -74,7 +88,7 @@
           fillColor: "#60a5fa",
           fillOpacity: 0.12
         }).addTo(currentMap);
-        L.circleMarker(userPosition, {
+        userMarker = L.circleMarker(userPosition, {
           radius: 7,
           color: "#ffffff",
           weight: 3,
@@ -84,10 +98,10 @@
         currentMap.fitBounds(nearbyCircle.getBounds(), { padding: [24, 24] });
 
         const nearby = (Array.isArray(places) ? places : []).filter(function (place) {
-          const lat = Number(place.latitude);
-          const lng = Number(place.longitude);
-          return Number.isFinite(lat) && Number.isFinite(lng) &&
-            userPosition.distanceTo([lat, lng]) <= NEARBY_RADIUS_METERS;
+          const latitude = Number(place.latitude);
+          const longitude = Number(place.longitude);
+          return Number.isFinite(latitude) && Number.isFinite(longitude) &&
+            userPosition.distanceTo([latitude, longitude]) <= NEARBY_RADIUS_METERS;
         });
         resolve(nearby);
       }, function (error) {
@@ -104,6 +118,7 @@
   window.LeafletMap = {
     initialize: initializeMap,
     displayPlaces: displayPlaces,
+    focusPlace: focusPlace,
     resetView: resetView,
     findNearby: findNearby
   };
