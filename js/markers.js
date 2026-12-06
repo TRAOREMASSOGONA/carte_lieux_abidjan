@@ -7,6 +7,7 @@
   "use strict";
 
   let markerLayer;
+  let markerLayerIsCluster = false;
   const markersById = new Map();
 
   function escapeHtml(value) {
@@ -33,10 +34,20 @@
     }
 
     const settings = options || {};
-    if (!markerLayer) markerLayer = L.layerGroup().addTo(map);
+    const MarkerClusterGroup = window.Leaflet && window.Leaflet.markercluster && window.Leaflet.markercluster.MarkerClusterGroup;
+    const useClusters = places.length > 50 && Boolean(MarkerClusterGroup);
+    if (!markerLayer || markerLayerIsCluster !== useClusters) {
+      if (markerLayer) markerLayer.remove();
+      markerLayer = useClusters
+        ? new MarkerClusterGroup({ chunkedLoading: true, animate: false, animateAddingMarkers: false })
+        : L.layerGroup();
+      markerLayerIsCluster = useClusters;
+      markerLayer.addTo(map);
+    }
     markerLayer.clearLayers();
     markersById.clear();
     const bounds = [];
+    const markers = [];
 
     places.forEach(function (place) {
       const latitude = Number(place.latitude);
@@ -60,12 +71,15 @@
       ].join("");
 
       marker.bindPopup(popup, { maxWidth: 280, minWidth: 190 });
-      marker.addTo(markerLayer);
+      markers.push(marker);
       if (place.id !== undefined && place.id !== null) {
         markersById.set(String(place.id), marker);
       }
       bounds.push([latitude, longitude]);
     });
+
+    if (markerLayer.addLayers) markerLayer.addLayers(markers);
+    else markers.forEach(function (marker) { marker.addTo(markerLayer); });
 
     if (settings.fitBounds && bounds.length) {
       map.fitBounds(bounds, { padding: [32, 32], maxZoom: 15 });
@@ -78,8 +92,13 @@
     const marker = markersById.get(String(id));
     if (!marker || !map) return false;
 
-    map.setView(marker.getLatLng(), Math.max(map.getZoom(), 15));
-    marker.openPopup();
+    function openMarker() {
+      map.setView(marker.getLatLng(), Math.max(map.getZoom(), 15));
+      marker.openPopup();
+    }
+
+    if (markerLayer && markerLayer.zoomToShowLayer) markerLayer.zoomToShowLayer(marker, openMarker);
+    else openMarker();
     return true;
   }
 

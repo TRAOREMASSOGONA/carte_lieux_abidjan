@@ -1,114 +1,151 @@
 (function () {
     "use strict";
 
-    // Récupération des éléments HTML
     const form = document.getElementById("filters-form");
     const searchInput = document.getElementById("search");
     const communeSelect = document.getElementById("commune");
     const categorieSelect = document.getElementById("categorie");
     const resetButton = document.querySelector(".reset-button");
+    const nearbyButton = document.getElementById("nearby-button");
+    const nearbyLabel = document.getElementById("nearby-label");
+    const nearbyRadius = document.getElementById("nearby-radius");
+    const nearbyStatus = document.getElementById("nearby-status");
+    let aroundMeActive = false;
+    let nearbyRequestId = 0;
+    let nearbyPlaces = [];
 
+    function lireCriteres() {
+        return {
+            nom: searchInput.value,
+            commune: communeSelect.value,
+            categorie: categorieSelect.value
+        };
+    }
 
-    // 1. Afficher les lieux sur la carte et dans la liste
     function afficherLieux(lieux, ajusterCarte = false) {
-
-        // Afficher les marqueurs sur la carte
-        LeafletMap.displayPlaces(lieux, {
-            fitBounds: ajusterCarte
-        });
-
-        // Afficher les résultats dans la liste
+        LeafletMap.displayPlaces(lieux, { fitBounds: ajusterCarte });
         AkwabaUI.renderResults(lieux, function (id) {
             LeafletMap.focusPlace(id);
         });
     }
 
+    function afficherStatutProximite(message = "", isError = false) {
+        nearbyStatus.textContent = message;
+        nearbyStatus.hidden = !message;
+        nearbyStatus.classList.toggle("error", isError);
+    }
 
-    // 2. Effectuer la recherche et les filtres
+    function actualiserBoutonProximite() {
+        nearbyLabel.textContent = aroundMeActive ? "Quitter Autour de moi" : "Autour de moi";
+        nearbyRadius.hidden = aroundMeActive;
+        nearbyButton.setAttribute("aria-pressed", String(aroundMeActive));
+    }
+
     function effectuerRecherche() {
-
-        const criteres = {
-            nom: searchInput.value,
-            commune: communeSelect.value,
-            categorie: categorieSelect.value
-        };
-
-        const resultats = filtrerLieux(criteres);
-
+        const source = aroundMeActive ? nearbyPlaces : lieuxData;
+        const resultats = filtrerLieux(lireCriteres(), source);
+        if (aroundMeActive) {
+            afficherStatutProximite(`${resultats.length} lieu${resultats.length > 1 ? "x" : ""} à moins de 2 km.`);
+        }
         afficherLieux(resultats);
     }
 
+    async function basculerAutourDeMoi() {
+        if (aroundMeActive) {
+            aroundMeActive = false;
+            nearbyRequestId += 1;
+            nearbyPlaces = [];
+            AkwabaUI.populateCategories(lieuxData);
+            AkwabaUI.populateCommunes();
+            LeafletMap.resetView();
+            afficherStatutProximite();
+            actualiserBoutonProximite();
+            effectuerRecherche();
+            return;
+        }
 
-    // 3. Réinitialiser les filtres
+        const requestId = ++nearbyRequestId;
+        nearbyButton.disabled = true;
+        nearbyButton.setAttribute("aria-busy", "true");
+        afficherStatutProximite("Recherche de votre position…");
+
+        try {
+            const resultats = await LeafletMap.findNearby(lieuxData);
+            if (requestId !== nearbyRequestId) return;
+
+            nearbyPlaces = resultats;
+            aroundMeActive = true;
+            AkwabaUI.populateCategories(lieuxData, nearbyPlaces);
+            AkwabaUI.populateCommunes(nearbyPlaces);
+            actualiserBoutonProximite();
+            const resultatsFiltres = filtrerLieux(lireCriteres(), nearbyPlaces);
+            const osmCount = resultatsFiltres.filter(function (place) { return place.source === "OpenStreetMap"; }).length;
+            afficherStatutProximite(
+                resultats.warning || (resultatsFiltres.length
+                    ? `${resultatsFiltres.length} lieu${resultatsFiltres.length > 1 ? "x" : ""} trouvé${resultatsFiltres.length > 1 ? "s" : ""} dans un rayon de 2 km, dont ${osmCount} via OpenStreetMap.`
+                    : "Aucun lieu ne correspond à vos critères dans un rayon de 2 km.")
+            );
+            afficherLieux(resultatsFiltres);
+        } catch (erreur) {
+            if (requestId !== nearbyRequestId) return;
+            aroundMeActive = false;
+            nearbyPlaces = [];
+            LeafletMap.clearNearby();
+            actualiserBoutonProximite();
+            afficherStatutProximite(`${erreur.message} La recherche et les filtres restent disponibles.`, true);
+        } finally {
+            if (requestId === nearbyRequestId) {
+                nearbyButton.disabled = false;
+                nearbyButton.removeAttribute("aria-busy");
+            }
+        }
+    }
+
     function reinitialiser() {
-
         searchInput.value = "";
         communeSelect.value = "all";
         categorieSelect.value = "all";
-
-        afficherLieux(lieuxData);
-
+        aroundMeActive = false;
+        nearbyPlaces = [];
+        nearbyRequestId += 1;
+        nearbyButton.disabled = false;
+        nearbyButton.removeAttribute("aria-busy");
         LeafletMap.resetView();
+        AkwabaUI.populateCategories(lieuxData);
+        AkwabaUI.populateCommunes();
+        afficherStatutProximite();
+        actualiserBoutonProximite();
+        afficherLieux(lieuxData, true);
     }
 
-
-    // 4. Démarrer l'application
     async function initialiserApplication() {
-
         try {
-
-            // Charger les données JSON
             await chargerLieux();
-
-            // Remplir automatiquement les catégories
             AkwabaUI.populateCategories(lieuxData);
-
-            // Afficher tous les lieux au démarrage
+            AkwabaUI.populateCommunes();
             afficherLieux(lieuxData, true);
 
-
-            // Rechercher lorsqu'on valide le formulaire
             form.addEventListener("submit", function (event) {
                 event.preventDefault();
                 effectuerRecherche();
             });
-
-
-            // Filtrer automatiquement pendant la saisie
             searchInput.addEventListener("input", effectuerRecherche);
-
-
-            // Filtrer lorsque la commune change
             communeSelect.addEventListener("change", effectuerRecherche);
-
-
-            // Filtrer lorsque la catégorie change
             categorieSelect.addEventListener("change", effectuerRecherche);
-
-
-            // Réinitialiser les filtres
-            resetButton.addEventListener("click", function () {
-                reinitialiser();
-            });
-
-
+            resetButton.addEventListener("click", reinitialiser);
+            nearbyButton.addEventListener("click", basculerAutourDeMoi);
+            actualiserBoutonProximite();
         } catch (erreur) {
-
             console.error("Erreur lors du démarrage :", erreur);
-
             AkwabaUI.showError(
-                "Impossible de charger les établissements. Vérifiez votre connexion ou le fichier JSON."
+                "Impossible de charger les établissements. Vérifiez votre connexion ou le fichier data/lieux.json."
             );
-
         }
     }
 
-
-    // Lancement de l'application
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", initialiserApplication);
     } else {
         initialiserApplication();
     }
-
 })();

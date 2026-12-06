@@ -1,6 +1,6 @@
 let lieuxData = [];
 
-async function chargerLieux(url = "./js/data_lieux.json") {
+async function chargerLieux(url = "./data/lieux.json") {
   const response = await fetch(url);
 
   if (!response.ok) {

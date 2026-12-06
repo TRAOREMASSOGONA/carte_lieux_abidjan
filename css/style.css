@@ -238,3 +238,28 @@ button, input, select { font: inherit; }
     .footer { flex-direction: column; justify-content: center; text-align: center; }
 }
 /* Identité AkwabaMAPS — logo fourni par l'équipe */
+
+/* Extension « Autour de moi » */
+.nearby-action { display: flex; align-items: center; gap: 12px; margin-top: 13px; }
+.nearby-button {
+    min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 10px;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 45%, var(--color-control-border));
+    border-radius: 9px; background: var(--color-primary-soft); color: var(--color-primary);
+    cursor: pointer; font-size: 12px; font-weight: 700;
+}
+.nearby-button:hover:not(:disabled) { border-color: var(--color-primary); background: var(--color-subtle); }
+.nearby-button:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-primary) 35%, transparent); outline-offset: 2px; }
+.nearby-button:disabled { cursor: wait; opacity: .65; }
+.nearby-button .nearby-radius { padding: 2px 7px; border-radius: 999px; background: var(--color-surface); font-size: 10px; }
+.nearby-status { margin: 0; color: var(--color-muted); font-size: 11px; }
+.nearby-status.error { color: #b34444; }
+.nearby-note { margin: 7px 0 0; color: var(--color-muted); font-size: 10px; }
+.results-more { width: 100%; margin-top: 8px; padding: 10px; border: 1px solid var(--color-control-border); border-radius: 9px; background: var(--color-surface); color: var(--color-primary); cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; }
+.results-more:hover { background: var(--color-subtle); }
+:root[data-theme="dark"] .nearby-status.error { color: #ff9999; }
+@media (max-width: 560px) {
+    .nearby-action { align-items: stretch; flex-direction: column; gap: 8px; }
+    .nearby-button { justify-content: center; }
+    .nearby-status { text-align: center; }
+    .nearby-note { text-align: center; }
+}

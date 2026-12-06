@@ -8,6 +8,8 @@
     <script src="js/theme.js"></script>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 </head>
 <body>
     <header class="header">
@@ -30,13 +32,13 @@
         <section class="welcome" aria-labelledby="welcome-title">
             <span class="welcome-tag">VOTRE GUIDE LOCAL</span>
             <h2 id="welcome-title">Trouvez un lieu près de vous</h2>
-            <p>Explorez les établissements de Cocody et Yopougon sur une carte interactive.</p>
+            <p>Explorez Cocody et Yopougon, ou les lieux recensés autour de vous.</p>
         </section>
 
         <section class="search-section" aria-labelledby="search-title">
             <div class="section-heading">
                 <h3 id="search-title">Rechercher un établissement</h3>
-                <p>Choisissez vos critères puis lancez la recherche.</p>
+            <p>Choisissez vos critères puis lancez la recherche.</p>
             </div>
             <form class="search-box" id="filters-form">
                 <div class="form-group search-input">
@@ -64,6 +66,14 @@
                 <button type="submit" class="search-button">Rechercher</button>
                 <button type="button" class="reset-button">Réinitialiser</button>
             </form>
+            <div class="nearby-action">
+                <button type="button" class="nearby-button" id="nearby-button" aria-pressed="false">
+                    <span id="nearby-label">Autour de moi</span>
+                    <span class="nearby-radius" id="nearby-radius">2 km</span>
+                </button>
+                <p class="nearby-status" id="nearby-status" role="status" aria-live="polite" hidden></p>
+            </div>
+            <p class="nearby-note">Votre position est envoyée au service Overpass de DRESel Systems pour chercher les lieux OpenStreetMap à proximité.</p>
         </section>
 
         <section class="results-layout" aria-label="Carte et résultats">
@@ -85,8 +95,8 @@
                 </div>
                 <div class="empty-state" id="empty-state">
                     <div class="empty-icon" aria-hidden="true">⌕</div>
-                    <h4>Aucun résultat affiché</h4>
-                    <p>Les établissements apparaîtront ici après le chargement des données.</p>
+                    <h4>Aucun résultat</h4>
+                    <p>Aucun établissement ne correspond à votre recherche. Modifiez vos critères ou réinitialisez les filtres.</p>
                 </div>
                 <div id="results-list" aria-live="polite"></div>
             </aside>
@@ -99,6 +109,7 @@
     </footer>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
     <script src="js/markers.js"></script>
     <script src="js/map.js"></script>
     <script src="js/recherche.js"></script>
